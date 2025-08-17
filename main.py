@@ -13,12 +13,14 @@ def main():
     clock = pygame.time.Clock()
     dt = 0
 
+    bullets = pygame.sprite.Group()
     asteroids = pygame.sprite.Group()
     updatable = pygame.sprite.Group()
     drawable = pygame.sprite.Group()
     Player.containers = (updatable,drawable)
     Asteroid.containers = (asteroids,updatable,drawable)
     AsteroidField.containers = (updatable)
+    Shot.containers = (bullets, drawable, updatable)
 
     # Create Player Object
     player = Player(SCREEN_WIDTH/2,SCREEN_HEIGHT/2)
@@ -34,11 +36,15 @@ def main():
                 return
         screen.fill("black")
         updatable.update(dt)
+
         for asteroid in asteroids:
             if asteroid.collision(player):
                 print("Game Over!")
                 sys.exit()
-
+            for bullet in bullets:
+                if asteroid.collision(bullet):
+                    bullet.kill()
+                    asteroid.split()
                 
         for sprite in drawable:
             sprite.draw(screen)
